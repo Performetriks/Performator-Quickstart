@@ -27,10 +27,10 @@ import ch.qos.logback.classic.Level;
 public class PFRTestJenkins extends PFRTest {
 
 	private static final String LOG_LEVEL = "LogLevel";
-	private static final String DO_EXAMPLE = "doExample";
+	private static final String DO_EXAMPLE = "DoExample";
 	private static final String DURATION = "Duration";
 	private static final String LOAD_PERCENT = "LoadPercent";
-	private static final String ENVIRONMENT = "environment";
+	private static final String ENVIRONMENT = "Environment";
 	private static final String MYUSER = "MYUSER";
 
 	public PFRTestJenkins() {
@@ -39,15 +39,16 @@ public class PFRTestJenkins extends PFRTest {
 		//-----------------------------------------------------
     	// Define Parameters for this Test
 		// These parameters will read their value from different
-		// source, what allows for flexible definition as needed.
+		// sources, what allows for flexible definition as needed
+		// and allows for overriding parameters.
 		// Priority:
 		// Param Value >> CLI Argument >> Env Variable >> Default Value >> XRValue.newNull()
 		PFRConfig.addParamText(MYUSER, null, "Name of the user.");
-		PFRConfig.addParamText(ENVIRONMENT, "DEV", "Environment to run the test against.");
+		PFRConfig.addParamText(ENVIRONMENT, "TEST", "Environment to run the test against.");
 		PFRConfig.addParamNumber(LOAD_PERCENT, 10, "Load multiplier in percentage, '100' is '100%'.");
-		PFRConfig.addParamNumber(DURATION, 2, "Test Duration in minutes.");
+		PFRConfig.addParamNumber(DURATION, 3, "Test Duration in minutes.");
 		PFRConfig.addParamBoolean(DO_EXAMPLE, true, "Example boolean parameter.");
-		PFRConfig.addParamSelect(LOG_LEVEL, "INFO", "Test Duration in minutes.")
+		PFRConfig.addParamSelect(LOG_LEVEL, "WARN", "Test Duration in minutes.")
 						.addOption("TRACE")
 						.addOption("INFO")
 						.addOption("WARN")
@@ -85,23 +86,17 @@ public class PFRTestJenkins extends PFRTest {
 		
         //--------------------------------------
     	// Add HSR Properties
-        HSRConfig.addProperty("[Jenkins] myUser", myUser);
-        HSRConfig.addProperty("[Jenkins] percent", ""+ percent);
-        HSRConfig.addProperty("[Jenkins] durationMinutes", ""+ durationMinutes);
-        HSRConfig.addProperty("[Jenkins] logLevel", logLevelString);
-        HSRConfig.addProperty("[Jenkins] environmentString", environmentString);
+        PFRConfig.paramsRegisterAsReportProperties();
+        
+        //Manual Alternative: HSRConfig.addProperty("[Jenkins] {paramName}", {paramValue});
+
         
     	//--------------------------------------
     	// Print Parameters
-
-        System.out.println("============== Jenkins Parameters ==============");
-        System.out.println("myUser:       " 	 + myUser);
-        System.out.println("Environment:       " + environment);
-        System.out.println("Workload Percent:  " + percent);
-        System.out.println("Duration Minutes:  " + durationMinutes);
-        System.out.println("Log Level:         " + logLevel);
-        System.out.println("================================================");
+        PFRConfig.paramsPrintToConsole();
         
+        // Manual Alternative: System.out.println("myUser:       " 	 + myUser);
+
     	//--------------------------------------
     	// Setup and Run Test
 
