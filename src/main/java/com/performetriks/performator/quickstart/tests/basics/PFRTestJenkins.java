@@ -2,6 +2,7 @@ package com.performetriks.performator.quickstart.tests.basics;
 
 import java.time.Duration;
 
+import com.performetriks.performator.base.PFRConfig;
 import com.performetriks.performator.base.PFRTest;
 import com.performetriks.performator.executors.PFRExecStandard;
 import com.performetriks.performator.quickstart.globals.Globals;
@@ -25,22 +26,62 @@ import ch.qos.logback.classic.Level;
 @XRDiscoverable
 public class PFRTestJenkins extends PFRTest {
 
+	private static final String LOG_LEVEL = "LogLevel";
+	private static final String DO_EXAMPLE = "doExample";
+	private static final String DURATION = "Duration";
+	private static final String LOAD_PERCENT = "LoadPercent";
+	private static final String ENVIRONMENT = "environment";
+	private static final String MYUSER = "MYUSER";
+
 	public PFRTestJenkins() {
 		
-		//--------------------------------------
-    	// Example Environment Config
-		String myUser = System.getenv("MYUSER");
 
+		//-----------------------------------------------------
+    	// Define Parameters for this Test
+		// These parameters will read their value from different
+		// source, what allows for flexible definition as needed.
+		// Priority:
+		// Param Value >> CLI Argument >> Env Variable >> Default Value >> XRValue.newNull()
+		PFRConfig.addParamText(MYUSER, null, "Name of the user.");
+		PFRConfig.addParamText(ENVIRONMENT, "DEV", "Environment to run the test against.");
+		PFRConfig.addParamNumber(LOAD_PERCENT, 10, "Load multiplier in percentage, '100' is '100%'.");
+		PFRConfig.addParamNumber(DURATION, 2, "Test Duration in minutes.");
+		PFRConfig.addParamBoolean(DO_EXAMPLE, true, "Example boolean parameter.");
+		PFRConfig.addParamSelect(LOG_LEVEL, "INFO", "Test Duration in minutes.")
+						.addOption("TRACE")
+						.addOption("INFO")
+						.addOption("WARN")
+						.addOption("ERROR")
+						.addOption("OFF")
+						;
+		
 		//--------------------------------------
-    	// Get Jenkins Parameters
-        int percent = Integer.getInteger("LoadPercent", 10);
-        int durationMinutes = Integer.getInteger("Duration", 2);
+    	// Read the Parameters
+		String myUser = PFRConfig.paramAsString(MYUSER);
+        int percent = PFRConfig.paramAsInt(LOAD_PERCENT);
+        int durationMinutes = PFRConfig.paramAsInt(DURATION);
 
-        String logLevelString = System.getProperty("LogLevel", "INFO");
+        String logLevelString = PFRConfig.paramAsString(LOG_LEVEL);
         Level logLevel = Level.toLevel(logLevelString);
         
-        String environmentString = System.getProperty("Environment", "DEV");
+        String environmentString = PFRConfig.paramAsString(ENVIRONMENT);
         Environment environment = Environment.valueOf(environmentString);
+		
+		//--------------------------------------
+    	// Alternative: Read Environment Variables
+		// directly
+		//String myUser = System.getenv("MYUSER");
+
+		//--------------------------------------
+    	// Alternative: Read System Properties directly
+//        int percent = Integer.getInteger("LoadPercent", 10);
+//        int durationMinutes = Integer.getInteger("Duration", 2);
+//
+//        String logLevelString = System.getProperty("LogLevel", "INFO");
+//        Level logLevel = Level.toLevel(logLevelString);
+//        
+//        String environmentString = System.getProperty("Environment", "DEV");
+//        Environment environment = Environment.valueOf(environmentString);
 		
         //--------------------------------------
     	// Add HSR Properties
